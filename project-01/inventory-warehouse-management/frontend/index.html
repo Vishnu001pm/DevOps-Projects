@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Inventory and warehouse management dashboard">
+  <title>Stockroom — Inventory Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="loginView" class="login-screen">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">S</div>
+      <p class="eyebrow">WAREHOUSE OPERATIONS</p>
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in to manage your inventory.</p>
+      <label>Username<input id="username" autocomplete="username" required value="admin"></label>
+      <label>Password<input id="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+      <button class="primary full" type="submit">Sign in <span>→</span></button>
+      <p id="loginError" class="error" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">S</div><div><strong>stockroom</strong><small>INVENTORY SUITE</small></div></div>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-link active" data-page="overview"><span>◫</span> Overview</button>
+      <button class="nav-link" data-page="products"><span>▦</span> Products</button>
+      <button class="nav-link" data-page="movements"><span>⇄</span> Stock movements</button>
+      <div class="sidebar-bottom">
+        <div class="user-chip"><div class="avatar">A</div><div><strong id="signedInUser">Administrator</strong><small>Workspace admin</small></div></div>
+        <button id="logoutBtn" class="logout">↪ &nbsp; Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar"><div><span class="breadcrumb">Workspace</span><span class="crumb-sep">/</span><strong id="pageName">Overview</strong></div><div class="top-actions"><span class="live-dot"></span><span>Live inventory</span><button id="topAddBtn" class="primary small">＋ Add product</button></div></header>
+      <section id="overviewPage" class="page">
+        <div class="page-heading"><div><p class="eyebrow">OVERVIEW</p><h1>Good to see you.</h1><p class="muted">Here’s what’s happening across your inventory today.</p></div><span class="date-pill" id="todayDate"></span></div>
+        <div class="metrics">
+          <article class="metric-card"><div class="metric-top"><span>Total products</span><span class="metric-icon purple">▦</span></div><strong id="metricProducts">—</strong><small>Active catalog items</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Low stock</span><span class="metric-icon amber">⌁</span></div><strong id="metricLow">—</strong><small>Need replenishment</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Out of stock</span><span class="metric-icon red">!</span></div><strong id="metricOut">—</strong><small>Unavailable items</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Inventory value</span><span class="metric-icon green">₹</span></div><strong id="metricValue">—</strong><small>Based on current quantity</small></article>
+        </div>
+        <div class="content-grid">
+          <section class="panel"><div class="panel-heading"><div><h2>Recent stock activity</h2><p class="muted">Latest inventory changes</p></div><button class="text-button" data-goto="movements">View all →</button></div><div id="recentMovements" class="activity-list"><div class="empty">Loading activity…</div></div></section>
+          <section class="panel attention-panel"><div class="panel-heading"><div><h2>Needs attention</h2><p class="muted">Products at or below reorder level</p></div><span class="attention-count" id="attentionCount">0</span></div><div id="attentionList" class="attention-list"><div class="empty">Loading stock levels…</div></div></section>
+        </div>
+      </section>
+
+      <section id="productsPage" class="page hidden">
+        <div class="page-heading"><div><p class="eyebrow">CATALOG</p><h1>Products</h1><p class="muted">Manage your products, pricing and stock levels.</p></div><button class="primary" id="addProductBtn">＋ Add product</button></div>
+        <div class="panel table-panel"><div class="toolbar"><div class="search-box"><span>⌕</span><input id="productSearch" placeholder="Search by product or SKU…"></div><select id="stockFilter"><option value="">All stock levels</option><option value="low">Low stock</option><option value="out">Out of stock</option></select></div><div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>SKU</th><th>CATEGORY</th><th>UNIT PRICE</th><th>QUANTITY</th><th>STATUS</th><th></th></tr></thead><tbody id="productsBody"><tr><td colspan="7" class="empty">Loading products…</td></tr></tbody></table></div></div>
+      </section>
+
+      <section id="movementsPage" class="page hidden">
+        <div class="page-heading"><div><p class="eyebrow">INVENTORY LOG</p><h1>Stock movements</h1><p class="muted">A complete record of stock entering and leaving your warehouse.</p></div></div>
+        <div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>PRODUCT</th><th>SKU</th><th>TYPE</th><th>QUANTITY</th><th>NOTES</th><th>PERFORMED BY</th><th>DATE</th></tr></thead><tbody id="movementsBody"><tr><td colspan="7" class="empty">Loading movements…</td></tr></tbody></table></div></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="productDialog" class="modal">
+    <form id="productForm" class="modal-form">
+      <div class="modal-heading"><div><p class="eyebrow">CATALOG</p><h2 id="productDialogTitle">Add product</h2></div><button type="button" class="icon-button" data-close="productDialog">×</button></div>
+      <input type="hidden" id="productId">
+      <div class="form-grid">
+        <label class="span-2">Product name<input id="productName" required maxlength="180" placeholder="e.g. Wireless Keyboard"></label>
+        <label>SKU<input id="productSku" required maxlength="64" placeholder="e.g. KB-001"></label>
+        <label>Category<select id="productCategory" required></select></label>
+        <label>Unit price (₹)<input id="productPrice" type="number" min="0" step="0.01" required></label>
+        <label>Quantity<input id="productQuantity" type="number" min="0" step="1" required></label>
+        <label>Reorder level<input id="productReorder" type="number" min="0" step="1" value="5" required></label>
+        <label class="span-2">Description<textarea id="productDescription" rows="3" placeholder="Optional product details"></textarea></label>
+      </div>
+      <p id="productError" class="error"></p>
+      <div class="modal-actions"><button type="button" class="secondary" data-close="productDialog">Cancel</button><button class="primary" type="submit">Save product</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="stockDialog" class="modal">
+    <form id="stockForm" class="modal-form">
+      <div class="modal-heading"><div><p class="eyebrow">INVENTORY CONTROL</p><h2>Adjust stock</h2><p id="stockProductLabel" class="muted"></p></div><button type="button" class="icon-button" data-close="stockDialog">×</button></div>
+      <input type="hidden" id="stockProductId">
+      <label>Movement type<select id="movementType"><option value="IN">Stock in — receive items</option><option value="OUT">Stock out — issue items</option></select></label>
+      <label>Quantity<input id="movementQuantity" type="number" min="1" step="1" required></label>
+      <label>Notes<input id="movementNotes" maxlength="255" placeholder="e.g. Supplier delivery"></label>
+      <p id="stockError" class="error"></p>
+      <div class="modal-actions"><button type="button" class="secondary" data-close="stockDialog">Cancel</button><button class="primary" type="submit">Confirm movement</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="categoryDialog" class="modal">
+    <form id="categoryForm" class="modal-form">
+      <div class="modal-heading"><div><p class="eyebrow">PRODUCT CATEGORIES</p><h2>Create category</h2></div><button type="button" class="icon-button" data-close="categoryDialog">×</button></div>
+      <label>Category name<input id="categoryName" required maxlength="100"></label>
+      <label>Description<input id="categoryDescription" maxlength="255"></label>
+      <p id="categoryError" class="error"></p>
+      <div class="modal-actions"><button type="button" class="secondary" data-close="categoryDialog">Cancel</button><button class="primary" type="submit">Create category</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
