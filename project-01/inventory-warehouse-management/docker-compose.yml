@@ -57,8 +57,8 @@ services:
 
 networks:
   iwm:
-    external: true
+    
 
 volumes:
   postgres_data:
-    external: true
+    
