@@ -1,0 +1,36 @@
+name: IWM application CI/CD
+
+on :
+  push: 
+    branches: 
+      - main
+    paths:
+      - 'project-01/inventory-warehouse-management/**'
+      - '.github/workflows/iwm.yml'
+
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+     - name: Checkout source code
+     - uses: actions/checkout@v4
+
+     - name: build and test docker image
+       run : |
+         cd ~/DevOps-Projects/project-01/inventory-warehouse-management/
+ 
+         docker compose up -d --build
+    
+     - name: Django tests
+       run : | 
+         cd ~/DevOps-Projects/project-01/inventory-warehouse-management/
+        
+         docker compose exec -T backend pytest
+
+  msg :
+    needs: build-test
+    runs-on: ubuntu-latest
+    steps:
+     - name: print successful
+       runs: echo "test successfully completed"
