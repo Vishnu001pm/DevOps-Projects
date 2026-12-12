@@ -33,4 +33,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
      - name: print successful
-       runs: echo "test successfully completed"
+       run: echo "test successfully completed"
