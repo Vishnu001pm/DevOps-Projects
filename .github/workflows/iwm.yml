@@ -18,13 +18,13 @@ jobs:
 
      - name: build and test docker image
        run : |
-         cd ~/DevOps-Projects/project-01/inventory-warehouse-management/backend
+         cd project-01/inventory-warehouse-management/backend
  
          docker compose up -d --build
     
      - name: Django tests
        run : | 
-         cd ~/DevOps-Projects/project-01/inventory-warehouse-management/backend
+         cd project-01/inventory-warehouse-management/backend
         
          docker compose exec -T backend pytest
 
