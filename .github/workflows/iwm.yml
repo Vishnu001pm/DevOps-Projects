@@ -22,11 +22,19 @@ jobs:
  
          docker compose up -d --build
     
-     - name: Django tests
-       run : | 
-         cd project-01/inventory-warehouse-management/backend
-        
+     - name: Django pytest
+       env: 
+         DB_NAME: ${{ secrets.IWM_DB_NAME }}
+         DB_USER: ${{ secrets.IWM_DB_USER }}
+         DB_PASSWORD: ${{ secrets.IWM_DB_PASSWORD }}
+         DB_HOST: ${{ vars.IWM_DB_HOST }}
+         DB_PORT: ${{ vars.IWM_DB_PORT }}
+
+       run: |
+         cd project-01/inventory-warehouse-management/
          docker compose exec -T backend pytest
+
+       
 
   msg :
     needs: build-test
