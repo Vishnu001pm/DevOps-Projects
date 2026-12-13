@@ -3,6 +3,7 @@ name: IWM application CI/CD
 on:
   push:
     branches:
+      - main
       - cd-pipeline
     paths:
       - 'project-01/inventory-warehouse-management/**'
