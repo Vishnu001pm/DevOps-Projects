@@ -4,6 +4,10 @@ services:
       context: ./backend
     image: backend:v1
     container_name: backend
+       
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "8000:8000"
     networks:
@@ -36,7 +40,14 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s 
+     
     volumes:
       - postgres_data:/var/lib/postgresql
 
