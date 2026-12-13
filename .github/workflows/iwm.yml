@@ -2,12 +2,7 @@ name: IWM application CI/CD
 
 on :
   workflow_dispatch:
-    branches: 
-      - cd-pipeline
- 
-    paths:
-      - 'project-01/inventory-warehouse-management/**'
-      - '.github/workflows/iwm.yml'
+    
 
 
 jobs:
