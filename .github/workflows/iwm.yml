@@ -17,6 +17,24 @@ jobs:
        uses: actions/checkout@v4
 
      - name: build and test docker image
+       env:
+
+         DB_NAME: ${{ secrets.IWM_DB_NAME }}
+
+         DB_USER: ${{ secrets.IWM_DB_USER }}
+
+         DB_PASSWORD: ${{ secrets.IWM_DB_PASSWORD }}
+
+         DB_HOST: ${{ vars.IWM_DB_HOST }}
+
+         DB_PORT: ${{ vars.IWM_DB_PORT }}
+
+         POSTGRES_DB: ${{ secrets.IWM_DB_NAME }}
+
+         POSTGRES_USER: ${{ secrets.IWM_DB_USER }}
+
+         POSTGRES_PASSWORD: ${{ secrets.IWM_DB_PASSWORD }}
+
        run : |
          cd project-01/inventory-warehouse-management/backend
  
@@ -24,11 +42,6 @@ jobs:
     
      - name: Django pytest
        env: 
-         DB_NAME: ${{ secrets.IWM_DB_NAME }}
-         DB_USER: ${{ secrets.IWM_DB_USER }}
-         DB_PASSWORD: ${{ secrets.IWM_DB_PASSWORD }}
-         DB_HOST: ${{ vars.IWM_DB_HOST }}
-         DB_PORT: ${{ vars.IWM_DB_PORT }}
 
        run: |
          cd project-01/inventory-warehouse-management/
