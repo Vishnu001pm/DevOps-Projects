@@ -78,4 +78,24 @@ jobs:
 
          docker tag backend:v1 ${{ secrets.DOCKERHUB_USERNAME }}/iwm_backend:v1
          docker push ${{ secrets.DOCKERHUB_USERNAME }}/iwm_backend:v1
-   
+  
+  
+  deploy:
+    needs: build-test
+    runs-on: ubuntu-latest
+
+    steps: 
+      - name: Deploy to aws EC2 
+        uses: appleboy/ssh-action@v1.2.0
+        with: 
+          hosts: ${{secrets.EC2_HOST}}
+          username: ubuntu
+          key : ${{secrets.EC2_SSH_KEY}}
+
+          script: |
+
+            cd /home/ubuntu/DevOps-Projects/project-01/inventory-warehouse-management
+
+            docker compose up -d --build 
+
+ 
