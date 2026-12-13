@@ -45,7 +45,7 @@ jobs:
   
      - name: DB logs on failure
        if: failure()
-       run: docker compose logs db
+       run: docker compose logs postgres
 
        
 
