@@ -70,3 +70,12 @@ jobs:
        with: 
          username: ${{ secrets.DOCKERHUB_USERNAME }}
          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+     - name: tag and push frontend and backend image
+       run: | 
+         docker tag iwm_frontend:v1 ${{ secrets.DOCKERHUB_USERNAME }}/iwm_frontend:v1
+         docker push ${{ secrets.DOCKERHUB_USERNAME }}/iwm_frontend:v1
+
+         docker tag iwm_backend:v1 ${{ secrets.DOCKERHUB_USERNAME }}/iwm_backend:v1
+         docker push ${{ secrets.DOCKERHUB_USERNAME }}/iwm_backend:v1
+   
