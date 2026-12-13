@@ -41,7 +41,7 @@ jobs:
          docker compose up -d --build
     
      - name: Django pytest
-       env: 
+       
 
        run: |
          cd project-01/inventory-warehouse-management/
