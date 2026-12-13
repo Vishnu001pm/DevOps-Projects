@@ -1,12 +1,14 @@
 name: IWM application CI/CD
 
-on :
-  push: 
-    branches: 
+on:
+  push:
+    branches:
       - main
+      - cd-pipeline
     paths:
       - 'project-01/inventory-warehouse-management/**'
       - '.github/workflows/iwm.yml'
+    
 
 
 jobs:
@@ -48,10 +50,53 @@ jobs:
        run: docker compose logs postgres
 
        
-
-  msg :
+  push-image: # pushing images to dockehub
     needs: build-test
     runs-on: ubuntu-latest
+
+# build and push frontend & backend images
+    defaults:
+      run:
+        working-directory: project-01/inventory-warehouse-management/
+  
     steps:
-     - name: print successful
-       run: echo "test successfully completed"
+     - name: Checkout source code
+       uses: actions/checkout@v4
+
+     - name: build image
+       run: docker compose build
+
+     - name: login to dockerHub
+       uses: docker/login-action@v3
+       with: 
+         username: ${{ secrets.DOCKERHUB_USERNAME }}
+         password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+     - name: tag and push frontend and backend image
+       run: | 
+         docker tag frontend:v1 ${{ secrets.DOCKERHUB_USERNAME }}/iwm_frontend:v1
+         docker push ${{ secrets.DOCKERHUB_USERNAME }}/iwm_frontend:v1
+
+         docker tag backend:v1 ${{ secrets.DOCKERHUB_USERNAME }}/iwm_backend:v1
+         docker push ${{ secrets.DOCKERHUB_USERNAME }}/iwm_backend:v1
+  
+  
+  deploy:
+    needs: build-test
+    runs-on: ubuntu-latest
+
+    steps: 
+      - name: Deploy to aws EC2 
+        uses: appleboy/ssh-action@v1.2.0
+        with: 
+          host: ${{secrets.EC2_HOST}}
+          username: ubuntu
+          key : ${{secrets.EC2_SSH_KEY}}
+
+          script: |
+
+            cd /home/ubuntu/DevOps-Projects/project-01/inventory-warehouse-management
+
+            docker compose up -d --build 
+
+ 
