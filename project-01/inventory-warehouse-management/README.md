@@ -1,4 +1,4 @@
-nventory & Warehouse Management System
+inventory & Warehouse Management System
 
 A containerized Inventory & Warehouse Management System designed to manage products, categories, stock quantities, and warehouse operations.
 
@@ -55,8 +55,46 @@ Technologies & Tools
 * CSS3
 * JavaScript
 
-Project Structure
 
+## CI/CD Pipeline
+
+GitHub Actions is used to automate the Continuous Integration and Continuous Deployment (CI/CD) process through YAML-based workflows.
+
+### Continuous Integration (CI)
+
+Whenever code changes are pushed to the repository or a pull request is created, the CI workflow automates the validation process.
+
+- Checks out the latest source code from GitHub.
+- Sets up the required environment.
+- Starts the application services using Docker Compose.
+- Runs automated backend tests using Pytest.
+- Builds Docker images to validate the application containers.
+
+### Continuous Deployment (CD)
+
+After the required CI checks pass, the deployment workflow automates the application deployment to AWS EC2.
+
+- Connects securely to the EC2 instance using SSH.
+- Retrieves the latest project code.
+- Deploys the updated application using Docker Compose.
+- Rebuilds and starts the required containers.
+- Makes the updated application available through the Nginx reverse proxy.
+
+### CI/CD Workflow
+
+`Code Push / Pull Request` → `GitHub Actions` → `Automated Tests` → `Docker Image Build` → `AWS EC2 Deployment` → `Application Running`
+
+### DevOps Practices
+
+- Workflow automation using GitHub Actions.
+- Containerization using Docker.
+- Multi-container orchestration using Docker Compose.
+- Automated application testing.
+- Secure deployment using SSH and GitHub Secrets.
+- Cloud deployment on AWS EC2.
+
+Project Structure
+'''
 inventory-warehouse-management/
 ├── backend/
 │   ├── config/
@@ -80,7 +118,7 @@ inventory-warehouse-management/
 │
 ├── docker-compose.yml
 └── README.md
-
+'''
 Container Orchestration
 
 All four services are defined and managed using Docker Compose. Each service has its own container and responsibilities, while the services communicate through the Docker network.
