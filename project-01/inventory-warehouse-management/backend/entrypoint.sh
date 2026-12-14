@@ -1,17 +1,16 @@
-
 #!/bin/sh
 set -e
 
 echo "Waiting for database..."
 
-until python -c "import os, psycopg; psycopg.connect(dbname=os.environ['POSTGRES_DB'], user=os.environ['POSTGRES_USER'], password=os.environ['POSTGRES_PASSWORD'], host=os.getenv('POSTGRES_HOST', 'db'), port=os.getenv('POSTGRES_PORT', '5432')).close()" 2>/dev/null
+until python -c "import os, psycopg; psycopg.connect(dbname=os.environ['DB_NAME'], user=os.environ['DB_USER'], password=os.environ['DB_PASSWORD'], host=os.environ.get('DB_HOST', 'db'), port=os.environ.get('DB_PORT', '5432')).close()"
 do
-	    sleep 2
-    done
+    echo "Database not ready, retrying..."
+    sleep 2
+done
 
-    echo "Database is ready."
+echo "Database is ready."
 
-    python manage.py migrate --noinput
+python manage.py migrate --noinput
 
-    exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3
-
+exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3 --access-logfile -
