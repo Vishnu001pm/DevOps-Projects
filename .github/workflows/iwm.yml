@@ -76,15 +76,11 @@ jobs:
          username: ${{ secrets.DOCKERHUB_USERNAME }}
          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-     - name: tag and push frontend and backend image
+     - name:  push frontend and backend image
        run: | 
-         docker tag frontend:v1 ${{ secrets.DOCKERHUB_USERNAME }}/iwm_frontend:v1
-         docker push ${{ secrets.DOCKERHUB_USERNAME }}/iwm_frontend:v1
+         docker push vizz112/iwm_backend:v1
+         docker push vizz112/iwm_frontend:v1
 
-         docker tag backend:v1 ${{ secrets.DOCKERHUB_USERNAME }}/iwm_backend:v1
-         docker push ${{ secrets.DOCKERHUB_USERNAME }}/iwm_backend:v1
-  
-  
   deploy:
     needs: build-test
     runs-on: ubuntu-latest
@@ -101,6 +97,7 @@ jobs:
 
             cd /home/ubuntu/DevOps-Projects/project-01/inventory-warehouse-management
 
-            docker compose up -d --build 
+            docker compose pull backend frontend
+            docker compose up -d 
 
  
