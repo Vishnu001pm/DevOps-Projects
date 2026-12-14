@@ -31,6 +31,10 @@ jobs:
          POSTGRES_USER: ${{ secrets.IWM_DB_USER }}
 
          POSTGRES_PASSWORD: ${{ secrets.IWM_DB_PASSWORD }}
+         DJANGO_SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+         DJANGO_DEBUG: "False"
+         DJANGO_ALLOWED_HOSTS: "*"
+
     defaults:
        run:
           working-directory: project-01/inventory-warehouse-management/
