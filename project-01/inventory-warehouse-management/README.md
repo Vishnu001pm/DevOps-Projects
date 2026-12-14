@@ -93,8 +93,10 @@ After the required CI checks pass, the deployment workflow automates the applica
 - Secure deployment using SSH and GitHub Secrets.
 - Cloud deployment on AWS EC2.
 
-Project Structure
-'''
+
+## Project Structure
+
+```
 inventory-warehouse-management/
 ├── backend/
 │   ├── config/
@@ -106,21 +108,18 @@ inventory-warehouse-management/
 │   ├── manage.py
 │   ├── pytest.ini
 │   └── requirements.txt
-│
 ├── frontend/
 │   ├── Dockerfile
 │   ├── app.js
 │   ├── index.html
 │   └── styles.css
-│
 ├── nginx/
 │   └── default.conf
-│
 ├── docker-compose.yml
 └── README.md
-'''
-Container Orchestration
+```
 
+Container Orchestration
 All four services are defined and managed using Docker Compose. Each service has its own container and responsibilities, while the services communicate through the Docker network.
 
 The PostgreSQL database uses a named Docker volume to retain application data across container restarts and recreation.
