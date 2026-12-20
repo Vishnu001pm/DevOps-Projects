@@ -1,0 +1,120 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    image: vizz112/fod_backend:v1
+    container_name: backend
+       
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    networks:
+      - fod
+    volumes:
+      - media_data:/app/media
+    environment:
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      DJANGO_DEBUG: ${DJANGO_DEBUG}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS}
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+
+  frontend:
+    build:
+      context: ./frontend
+    image: vizz112/fod_frontend:v1
+    container_name: frontend
+    networks:
+      - fod
+
+  postgres:
+    image: postgres:18
+    container_name: dbf
+    ports:
+      - "5432:5432"
+    networks:
+      - fod
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s 
+     
+    volumes:
+      - food_postgres_data:/var/lib/postgresql
+
+
+  nginx:
+    depends_on:
+      - backend
+      - frontend
+    image: nginx:latest
+    container_name: nginxf
+    ports:
+      - "80:80"
+    networks:
+      - fod
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - media_data:/app/media:ro
+  
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    networks:
+      - fod
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  
+  celery:
+    image: vizz112/fod_backend:v1
+    container_name: celery
+    command: celery -A config.celery:app worker --loglevel=info
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - fod
+    volumes:
+      - media_data:/app/media
+    environment:
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+      DJANGO_DEBUG: ${DJANGO_DEBUG}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS}
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1  
+
+
+
+networks:
+  fod:
+    
+
+volumes:
+  food_postgres_data:
+  media_data:
