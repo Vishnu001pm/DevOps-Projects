@@ -60,7 +60,7 @@ jobs:
 
     defaults:
       run:
-        working-dirctory: project-02/food_ordering_source/
+        working-directory: project-02/food_ordering_source/
 
     steps:
      - name: Checkout source code
