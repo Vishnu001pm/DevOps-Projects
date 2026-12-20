@@ -41,7 +41,7 @@ jobs:
     
     steps:
       - name: Checkout source code
-        uses: action/checkout@v4
+        uses: actions/checkout@v4
                                
       - name: build and start containers 
         run: docker compose up -d --build --wait
