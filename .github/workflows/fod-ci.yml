@@ -10,3 +10,72 @@ on:
       - '.github/workflows/fod-ci.yml'
 
 
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    env:
+      
+         DB_NAME: ${{ secrets.FOD_DB_NAME }}
+
+         DB_USER: ${{ secrets.FOD_DB_USER }}
+
+         DB_PASSWORD: ${{ secrets.FOD_DB_PASSWORD }}
+
+         DB_HOST: ${{ vars.FOD_DB_HOST }}
+
+         DB_PORT: ${{ vars.FOD_DB_PORT }}
+
+         POSTGRES_DB: ${{ secrets.FOD_DB_NAME }}
+
+         POSTGRES_USER: ${{ secrets.FOD_DB_USER }}
+
+         POSTGRES_PASSWORD: ${{ secrets.FOD_DB_PASSWORD }}
+         DJANGO_SECRET_KEY: ${{ secrets.FOD_DJANGO_SECRET_KEY }}
+         DJANGO_DEBUG: "False"
+         DJANGO_ALLOWED_HOSTS: "*"
+
+    defaults:
+      run:
+        working-directory: project-02/food_ordering_source/
+    
+    steps:
+      - name: Checkout source code
+        uses: action/checkout@v4
+                               
+      - name: build and start containers 
+        run: docker compose up -d --build --wait
+
+      - name: Django pytest
+        run: docker compose exec -T backend pytest
+
+      - name: DB logs on failure 
+        if: failure()
+        run: docker compose logs postgres
+
+  push-image: 
+    needs: build-test
+    runs-on: ubuntu-latest
+   
+
+    defaults:
+      run:
+        working-dirctory: project-02/food_ordering_source/
+
+    steps:
+     - name: Checkout source code
+       uses: actions/checkout@v4
+
+     - name: build image
+       run: docker compose build
+
+     - name: login to dockerhub
+       uses: docker/login-action@v3
+       with:
+         username: ${{ secrets.DOCKERHUB_USERNAME }}
+         password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+     - name: push images 
+       run: | 
+         docker push vizz112/fod_backend:v1
+         docker push vizz112/fod_frontend:v1
+
