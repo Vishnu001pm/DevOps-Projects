@@ -3,6 +3,7 @@ name : fod application CI
 on: 
   push:
     branches:
+      - main
       - pipeline
     
     paths:
