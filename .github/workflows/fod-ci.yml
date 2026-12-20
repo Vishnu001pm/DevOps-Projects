@@ -1,0 +1,12 @@
+name : fod application CI
+
+on: 
+  push:
+    branches:
+      - pipeline
+    
+    paths:
+      - 'project-02/food_ordering_source/**'
+      - '.github/workflows/fod-ci.yml'
+
+
