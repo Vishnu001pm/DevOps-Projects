@@ -1,0 +1,5 @@
+<h2>Thanks for your order, {{ order.customer.username }}!</h2>
+<p>Your order <strong>#{{ order.id }}</strong> has been received.</p>
+<ul>{% for item in order.items.all %}<li>{{ item.quantity }} × {{ item.item_name }} — ₹{{ item.line_total }}</li>{% endfor %}</ul>
+<p>Total: <strong>₹{{ order.total }}</strong></p>
+<p>Delivery address: {{ order.delivery_address }}</p>
