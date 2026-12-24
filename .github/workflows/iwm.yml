@@ -84,7 +84,7 @@ jobs:
          docker push vizz112/iwm_frontend:v1
 
   deploy:
-    needs: build-test
+    needs: push-image
     runs-on: ubuntu-latest
 
     steps: 
