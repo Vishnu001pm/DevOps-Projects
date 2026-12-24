@@ -5,6 +5,8 @@ on:
     branches:
       - main
       - cd-pipeline
+  workflow_dispatch: 
+
     paths:
       - 'project-01/inventory-warehouse-management/**'
       - '.github/workflows/iwm.yml'
