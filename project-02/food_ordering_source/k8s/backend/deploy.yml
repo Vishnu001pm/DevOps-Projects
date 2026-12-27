@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: 
+ name: backend-fod-deploy
+ namespace: fod-app
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fod-backend
+
+  template: 
+    metadata:
+      labels:
+        app: fod-backend
+       
+    spec:
+      containers:
+        - name: fod-backend
+          image: vizz112/fod_backend:v1
+          ports: 
+           - containerPort: 8000
+          
+          envFrom:
+           - configMapRef:
+               name: backend-fod-conf
+           - secretRef:
+               name: backend-fod-secret
+           
+          
+
