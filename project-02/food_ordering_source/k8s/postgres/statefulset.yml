@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: 
+  name: postgres-stfst
+  namespace: fod-app
+
+spec:
+ serviceName: postgres-svc
+ replicas: 1
+ selector:
+   matchLabels:
+     app: postgres
+ 
+ template:
+    metadata:
+      labels:
+        app: postgres
+
+    spec:
+      containers:
+       - name: postgres
+         image: postgres:18
+         ports:
+           - containerPort: 5432
+         envFrom: 
+           - secretRef:
+              name: postgres-secret
+
+         volumeMounts: 
+           - name: food-postgres-data #same vol name as in compose file*
+             mountPath: /var/lib/postgresql
+             subPath: postgresql
+              
+      volumes:
+        - name: food-postgres-data #*
+          persistentVolumeClaim:
+            claimName: postgres-pvc
+          
+
+      
+
